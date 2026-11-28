@@ -75,7 +75,7 @@ function merge_no2(run_day, lat_bounds, lon_bounds, tempo_input_path, tropomi_in
 
     % Set up dimensions for Tempo and Tropomi data
     tempo_dim = [2048, 1400];
-    trop_dim = [500 4200];
+    trop_dim  = [500 4200];
 
     tic;
     day_period = timerange(run_day, run_day+days(1));
@@ -320,7 +320,7 @@ function merge_no2(run_day, lat_bounds, lon_bounds, tempo_input_path, tropomi_in
             end
     
             % TODO: fix this averaging because its not correct 
-            analysis_no2(valid_ind_tempo) = sum([Xa analysis_no2(valid_ind_tempo)],2, 'omitnan');
+            analysis_no2(valid_ind_tempo)     = sum([Xa analysis_no2(valid_ind_tempo)],2, 'omitnan');
             analysis_counter(valid_ind_tempo) = sum([ones(length(find(valid_ind_tempo)),1), analysis_counter(valid_ind_tempo)],2 ,'omitnan');
 
             analysis_no2_u(valid_ind_tempo) = sum([diag(Pa) analysis_no2_u(valid_ind_tempo)],2, 'omitnan');
