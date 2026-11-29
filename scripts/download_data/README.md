@@ -30,6 +30,10 @@ and one sample TROPOMI orbit was 613 MB. Point `tempo_input_path` and
 Earthdata prompted login is available through `earthaccess`, which also accepts
 configured environment credentials or a netrc file. [Earthdata authentication guide](https://earthaccess.readthedocs.io/en/stable/user/explanation/authenticate/)
 
+Each downloader prints a filename and a count when a file is ready. The
+satellite count includes files already present in the output directory.
+Pandora's total decreases when PGN returns an empty result for a spectrometer.
+
 Pandora defaults to the 11 East Coast sites in the original download scripts
 and tropospheric NO₂ product `rnvh3`. The sites are Manhattan CCNY, Bronx,
 Queens, Beltsville, Essex, Greenbelt, Washington DC, New Brunswick, New Haven,
@@ -51,6 +55,10 @@ existing MAT file's row count corresponds to the beginning of the input text
 file, so use a fresh MAT file when the date window changes. [PGN API tutorial](https://api.pandonia-global-network.org/v1/tutorial/)
 
 ## Run from MATLAB
+
+The project launcher `implementation/download.m` uses MATLAB's `system`
+command with `-echo` to show live progress from the same Python scripts.
+MATLAB can buffer Python output when called through `pyrunfile`.
 
 Configure `pyenv` to use the Python environment where `earthaccess` is installed.
 Pass the full script path to `pyrunfile` so the command works from any directory.

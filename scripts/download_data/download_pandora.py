@@ -79,20 +79,6 @@ def save_observations(url, destination):
             temp_path.unlink(missing_ok=True)
 
 
-def download_location(location, output_dir, filters, date_label):
-    downloaded = 0
-    product = filters["code"]
-    for pan_id, spectrometer in spectrometers_at(location):
-        instrument = f"Pandora{pan_id}s{spectrometer}"
-        filename = f"{instrument}_{location}_L2_{product}{BLICKP_VERSION}_{date_label}.txt"
-        destination = output_dir / filename
-        query = urlencode(dict(filters, location=location, pan_id=pan_id, spectrometer=spectrometer))
-        if save_observations(f"{PGN_API}/download/bulk_l2?{query}", destination):
-            print(destination.resolve())
-            downloaded += 1
-    return downloaded
-
-
 def main(script_dir):
     dates = run_path(str(script_dir / "time_window.py"))
     parser = ArgumentParser(description="Download a Pandora Level 2 product for PGN locations.")
@@ -131,22 +117,43 @@ def main(script_dir):
     except OSError as exc:
         raise SystemExit(f"Could not create Pandora output directory: {exc}") from exc
 
-    sites_with_data = 0
-    failed_locations = []
+    requests = []
+    failed_locations = set()
     for location in locations:
         try:
-            if download_location(location, args.out, filters, date_label):
-                sites_with_data += 1
-            else:
-                print(f"No Pandora {args.product} observations found at {location} for {date_label}.")
+            requests.extend((location, pan_id, sensor) for pan_id, sensor in spectrometers_at(location))
         except (OSError, ValueError) as exc:
             print(f"Pandora download failed for {location}: {exc}", file=sys.stderr)
-            failed_locations.append(location)
+            failed_locations.add(location)
+
+    total = len(requests)
+    completed = 0
+    last_reported_total = total
+    for location, pan_id, spectrometer in requests:
+        filename = (
+            f"Pandora{pan_id}s{spectrometer}_{location}"
+            f"_L2_{args.product}{BLICKP_VERSION}_{date_label}.txt"
+        )
+        query = urlencode(dict(filters, location=location, pan_id=pan_id, spectrometer=spectrometer))
+        try:
+            saved = save_observations(f"{PGN_API}/download/bulk_l2?{query}", args.out / filename)
+        except (OSError, ValueError) as exc:
+            print(f"Pandora file failed for {filename}: {exc}", file=sys.stderr)
+            failed_locations.add(location)
+            continue
+        if not saved:
+            total -= 1
+            continue
+        completed += 1
+        print(f"[Pandora {completed}/{total}] {filename}", flush=True)
+        last_reported_total = total
 
     if failed_locations:
-        raise SystemExit(f"Pandora download incomplete for: {', '.join(failed_locations)}")
-    if not sites_with_data:
-        raise SystemExit("No Pandora files were downloaded.")
+        raise SystemExit(f"Pandora download incomplete for: {', '.join(sorted(failed_locations))}")
+    if not completed:
+        raise SystemExit(f"No Pandora {args.product} observations found for {date_label}.")
+    if last_reported_total != total:
+        print(f"[Pandora {completed}/{total}] Complete", flush=True)
 
 
 if __name__ == "__main__":

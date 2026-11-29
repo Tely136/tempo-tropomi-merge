@@ -1,6 +1,8 @@
 from argparse import ArgumentParser
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from runpy import run_path
+import sys
 from urllib.parse import urlsplit
 
 _dates = run_path(str(Path(__file__).with_name("time_window.py")))
@@ -9,6 +11,18 @@ read_dates = _dates["read_dates"]
 
 
 NETCDF4_SIGNATURE = b"\x89HDF\r\n\x1a\n"
+
+
+def download_granule(earthaccess, granule, output_dir):
+    files = earthaccess.download([granule], local_path=output_dir, threads=1, show_progress=False)
+    netcdf = [Path(file) for file in files if file and Path(file).suffix == ".nc"]
+    if len(netcdf) != 1:
+        raise ValueError(f"Expected one NetCDF file for {granule}.")
+    file = netcdf[0]
+    with file.open("rb") as stream:
+        if stream.read(len(NETCDF4_SIGNATURE)) != NETCDF4_SIGNATURE:
+            raise ValueError(f"{file} has an invalid NetCDF-4 header. Move it aside before retrying.")
+    return file.name
 
 
 def download(instrument, short_name, version):
@@ -43,8 +57,8 @@ def download(instrument, short_name, version):
         if not granules:
             raise SystemExit(f"No {short_name} {args.version} granules found for the requested dates and box.")
 
-        print(f"Found {len(granules)} {short_name} {args.version} granules.")
         if args.list:
+            print(f"Found {len(granules)} {short_name} {args.version} granules.")
             for granule in granules:
                 for link in granule.data_links():
                     print(Path(urlsplit(link).path).name)
@@ -52,14 +66,18 @@ def download(instrument, short_name, version):
 
         earthaccess.login()
         args.out.mkdir(parents=True, exist_ok=True)
-        files = earthaccess.download(granules, local_path=args.out)
-        netcdf = [Path(file) for file in files if file and Path(file).suffix == ".nc"]
-        if len(netcdf) != len(granules):
-            raise SystemExit(f"Expected {len(granules)} NetCDF files in {args.out}. Check the download output.")
-        for file in netcdf:
-            with file.open("rb") as stream:
-                if stream.read(len(NETCDF4_SIGNATURE)) != NETCDF4_SIGNATURE:
-                    raise SystemExit(f"{file} has an invalid NetCDF-4 header. Move it aside before retrying.")
-        print(f"{len(netcdf)} NetCDF files ready in {args.out.resolve()}")
+        completed = 0
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            downloads = [pool.submit(download_granule, earthaccess, granule, args.out) for granule in granules]
+            for future in as_completed(downloads):
+                try:
+                    filename = future.result()
+                except Exception as exc:
+                    print(f"{instrument} file failed: {exc}", file=sys.stderr, flush=True)
+                    continue
+                completed += 1
+                print(f"[{instrument} {completed}/{len(granules)}] {filename}", flush=True)
+        if completed != len(granules):
+            raise SystemExit(f"{instrument} download incomplete ({completed}/{len(granules)} files).")
     except Exception as exc:
         raise SystemExit(f"{instrument} download failed: {exc}") from exc
