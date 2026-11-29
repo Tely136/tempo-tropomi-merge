@@ -16,8 +16,7 @@ function [results, comparison_table] = validate_no2(input, options)
     else
         cached = load(input);
         comparison_table = cached.comparison_table;
-        comparison_table = comparison_table(~isnat(comparison_table.time) & ...
-            ~any(comparison_table{:, variables} < 0, 2), :);
+        comparison_table = comparison_table(~isnat(comparison_table.time) & ~any(comparison_table{:, variables} < 0, 2), :);
         if ~isfield(cached, 'no2_units') || cached.no2_units == "mol/m^2"
             comparison_table{:, variables} = comparison_table{:, variables} * 1e6;
         elseif cached.no2_units ~= "umol/m^2"
@@ -32,14 +31,10 @@ function [results, comparison_table] = validate_no2(input, options)
 
     % The old MD group also included Washington DC.
     groups = ["MD","NYC","All"];
-    members = {["DC","beltsville","essex","greenbelt2","greenbelt32"], ...
-        ["ccny","nybg","queens"], sites};
+    members = {["DC","beltsville","essex","greenbelt2","greenbelt32"], ["ccny","nybg","queens"], sites};
     cases = [sites(:); groups(:)];
-    names = {'Site','Dataset','Slope','Intercept','CorrelationCoefficient','Count', ...
-        'MeanDifference','MeanRelativeDifferencePercent'};
-    results = table('Size', [0 numel(names)], ...
-        'VariableTypes', [{'string','string'}, repmat({'double'}, 1, numel(names)-2)], ...
-        'VariableNames', names);
+    names = {'Site','Dataset','Slope','Intercept','CorrelationCoefficient','Count', 'MeanDifference','MeanRelativeDifferencePercent'};
+    results = table('Size', [0 numel(names)], 'VariableTypes', [{'string','string'}, repmat({'double'}, 1, numel(names)-2)], 'VariableNames', names);
 
     for i = 1:numel(cases)
         label = cases(i);

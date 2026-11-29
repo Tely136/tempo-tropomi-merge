@@ -12,8 +12,7 @@ scatter plots and Excel statistics without downloading or merging anything.
 
 ```matlab
 fig_folder = fullfile(pwd, "figures");
-[results, matched] = validate_no2("validation/correlation.mat", ...
-    output_folder=fullfile(fig_folder, "validation"), visible=false);
+[results, matched] = validate_no2("validation/correlation.mat", output_folder=fullfile(fig_folder, "validation"), visible=false);
 disp(results(results.Site == "All", :))
 ```
 
@@ -34,11 +33,9 @@ tropomi_folder = "C:/path/to/tropomi/no2";
 lat_bounds = [40.4 41.3];
 lon_bounds = [-74.5 -73.3];
 
-plot_output_scans(merged_folder, "20240524", "20240524", lat_bounds, lon_bounds, ...
-    fig_folder=fullfile(fig_folder, "scans"));
+plot_output_scans(merged_folder, "20240524", "20240524", lat_bounds, lon_bounds, fig_folder=fullfile(fig_folder, "scans"));
 
-averages = plot_monthly_no2(datetime(2024,5,1), tempo_folder, tropomi_folder, ...
-    merged_folder, lat_bounds, lon_bounds, fig_folder=fullfile(fig_folder, "monthly"));
+averages = plot_monthly_no2(datetime(2024,5,1), tempo_folder, tropomi_folder, merged_folder, lat_bounds, lon_bounds, fig_folder=fullfile(fig_folder, "monthly"));
 ```
 
 Dates for scan selection are inclusive UTC dates in `uuuuMMdd` format. Pass
@@ -56,12 +53,12 @@ Add one row per Pandora instrument you want to validate. The example uses the
 CCNY coordinates and site name from `validation/run_timeseries.m`.
 
 ```matlab
-sites = table("ccny", 40.8153, -73.9505, "C:/path/to/ccny_pandora_data.mat", ...
-    'VariableNames', {'Site','Latitude','Longitude','PandoraFile'});
+sites = table("ccny", 40.8153, -73.9505, "C:/path/to/ccny_pandora_data.mat", 'VariableNames', {'Site','Latitude','Longitude','PandoraFile'});
 site_data = collect_site_no2(sites, merged_folder, tropomi_folder, "20240524", "20240524");
+
 plot_site_no2(site_data, "ccny", fig_folder=fullfile(fig_folder, "sites"));
-plot_site_no2(site_data, "ccny", month_start=datetime(2024,5,1), ...
-    fig_folder=fullfile(fig_folder, "sites"));
+plot_site_no2(site_data, "ccny", month_start=datetime(2024,5,1), fig_folder=fullfile(fig_folder, "sites"));
+
 [results, matched] = validate_no2(site_data, output_folder=fullfile(fig_folder, "validation"));
 ```
 
