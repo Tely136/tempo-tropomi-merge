@@ -11,7 +11,7 @@ function ds = read_tempo_no2(file)
     ds.no2 = ncread(file, '/product/vertical_column_troposphere');
     % ds.no2_u = ncread(file, '/product/vertical_column_troposphere_uncertainty');
     % ds.no2_strat = ncread(file, '/product/vertical_column_stratosphere');
-    % ds.qa = ncread(file, '/product/main_data_quality_flag');
+    ds.qa = ncread(file, '/product/main_data_quality_flag');
 
     ds.cld_frac = ncread(file, "/support_data/eff_cloud_fraction");
 end

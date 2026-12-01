@@ -1,7 +1,7 @@
 clc; clearvars;
 %%
 root_dir = "C:\Users\tely1\PhD\tempo-tropomi-merge";
-data_dir = "C:\Users\tely1\PhD\data"; %[control:filebrowser:776a]{"position":[12,37]}
+data_dir = "D:\data"; %[control:filebrowser:776a]{"position":[12,21]}
 
 tempo_dir   = fullfile(data_dir, "tempo", "no2");
 tropomi_dir = fullfile(data_dir, "tropomi", "no2");
@@ -24,8 +24,8 @@ addpath(genpath(root_dir))
 python_exe = fullfile(root_dir, ".venv", "Scripts", "python.exe");
 
 download_pandora = true; %[control:checkbox:7baa]{"position":[20,24]}
-start_date = datetime(datetime("2024-05-24", "InputFormat", "uuuu-MM-dd"), 'Format','uuuu-MM-dd'); %[control:datePicker:462a]{"position":[23,74]}
-end_date   = datetime(datetime("2024-05-25", "InputFormat", "uuuu-MM-dd"), 'Format','uuuu-MM-dd'); %[control:datePicker:1142]{"position":[23,74]}
+start_date = datetime(datetime("2026-01-01", "InputFormat", "uuuu-MM-dd"), 'Format','uuuu-MM-dd'); %[control:datePicker:462a]{"position":[23,74]}
+end_date   = datetime(datetime("2026-11-30", "InputFormat", "uuuu-MM-dd"), 'Format','uuuu-MM-dd'); %[control:datePicker:1142]{"position":[23,74]}
 
 lat_bounds = [38 42]; %[control:editfield:09bd]{"position":[15,17]} %[control:editfield:9629]{"position":[18,20]}
 lon_bounds = [-80 -70]; %[control:editfield:1ea3]{"position":[15,18]} %[control:editfield:0dca]{"position":[19,22]}
