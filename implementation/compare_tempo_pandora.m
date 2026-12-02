@@ -10,16 +10,16 @@ pandora_file = fullfile(data_dir, "parsed_pandora", "no2", "ccny_pandora.mat");
 comparison_dir = fullfile(root_dir, "comparison");
 cache_file = fullfile(comparison_dir, "tempo_pandora_comparison_ccny.mat");
 
-colocate_params.lat             = 40.8216; %[control:editfield:47ab]{"position":[35,42]}
-colocate_params.lon             = -73.9479; %[control:editfield:9f2b]{"position":[35,43]}
+colocate_params.lat             = 40.8153; %[control:editfield:47ab]{"position":[35,42]}
+colocate_params.lon             = -73.9505; %[control:editfield:9f2b]{"position":[35,43]}
 
 colocate_params.max_distance_m  = 10000; %[control:editfield:2f92]{"position":[35,40]}
 colocate_params.max_sza         = 70; %[control:editfield:085c]{"position":[35,37]}
 colocate_params.max_vza         = 70; %[control:editfield:61d8]{"position":[35,37]}
 colocate_params.max_cld_frac    = 0.2; %[control:editfield:9c48]{"position":[35,38]}
-colocate_params.max_time_min    = minutes(30); %[control:editfield:2c95]{"position":[43,45]}
+colocate_params.max_time_min    = minutes(15); %[control:editfield:2c95]{"position":[43,45]}
 
-pandora_qa_valid = [0;10;11];
+pandora_qa_valid = [0;10];
 %%
 convert = (1/(6.02214076e23)) .* 100.^2 .*  1e6;
 
@@ -74,7 +74,7 @@ end
 for i = 1:n_months
     current_month = all_months(i);
 
-    figname = sprintf("tempo_pandora_comparison_ccny_%02i_%i.png",month(current_month),year(current_month));
+    figname = sprintf("tempo_pandora_comparison_ccny_%02i_%i.png" ,month(current_month),year(current_month));
 
     rows = tempo_pandora_table.time >= current_month & tempo_pandora_table.time < current_month + calmonths(1);
     temp_table = tempo_pandora_table(rows,:);
@@ -96,7 +96,7 @@ for i = 1:n_months
     hold off
     grid on
     annotation('textbox',[.13 .7 .22 .2], 'String', a, 'FitBoxToText','on')
-    title(sprintf("TEMPO-Pandora Tropospheric NO2 Column Comparison %i-%i", year(current_month), month(current_month)))
+    title(sprintf("TEMPO-Pandora Tropospheric NO2 Column Comparison %02i-%i", month(current_month), year(current_month)))
     xlabel('Pandora NO2 Column (\mumol/m^2)')
     ylabel('TEMPO NO2 Column (\mumol/m^2)')
 
@@ -195,7 +195,7 @@ function count = show_progress(index, total, previous_count)
     % Keep each update in the same Live Editor output.
     message = sprintf('%d out of %d', index, total);
     count = numel(message);
-    
+
     if index == total
         message = [message newline];
     end
@@ -232,5 +232,5 @@ end
 %   data: {"defaultValue":0,"label":"max_time_min","run":"Nothing","valueType":"Double"}
 %---
 %[output:4abb56df]
-%   data: {"dataType":"text","outputData":{"text":"850 out of 850\n","truncated":false}}
+%   data: {"dataType":"text","outputData":{"text":"Starting parallel pool (parpool) using the 'Processes' profile ...\nConnected to parallel pool with 8 workers.\n2421 out of 2421\n","truncated":false}}
 %---
